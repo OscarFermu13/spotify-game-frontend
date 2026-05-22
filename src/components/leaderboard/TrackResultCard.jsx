@@ -2,7 +2,7 @@ export default function TrackResultCard({ t, penalty }) {
     const artistStr = Array.isArray(t.artists)
         ? t.artists.map((a) => a.name ?? a).join(', ')
         : (t.artists ?? '');
-    const coverUrl = t.albumJson?.images?.[0]?.url ?? null;
+    const coverUrl = t.albumJson?.cover_big ?? null;
 
     return (
         <div className={`rounded-2xl border overflow-hidden ${t.guessed

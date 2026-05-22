@@ -60,7 +60,7 @@ export default function SessionPlay() {
     id: t.trackId,
     name: t.name,
     artists: t.artists,
-    uri: t.uri,
+    previewUrl: t.previewUrl,
     album: t.albumJson,
     duration_ms: t.durationMs,
   }));

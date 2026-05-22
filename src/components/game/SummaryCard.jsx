@@ -1,9 +1,9 @@
 export default function SummaryCard({ t, penalty, i }) {
   const correctArtists = Array.isArray(t.artist) ? t.artist.map((a) => a.name).join(', ') : t.artist;
-  const userGuessArtists = t.userGuess?.artists ? t.userGuess.artists.map((a) => a.name).join(', ') : null;
+  const userGuessArtists = t.userGuess?.artist?.name ?? null;
   const coverUrl = t.guessed
-    ? t.album?.images?.[0]?.url
-    : (t.userGuess?.album?.images?.[0]?.url ?? null);
+    ? t.album?.cover_medium
+    : (t.userGuess?.album?.cover_medium ?? null);
 
   return (
     <div className={`rounded-2xl border overflow-hidden ${t.guessed ? 'border-green-500/60 bg-green-500/15' : 'border-red-500/60 bg-red-500/15'}`}>
@@ -32,12 +32,12 @@ export default function SummaryCard({ t, penalty, i }) {
 
       {!t.guessed && t.userGuess && (
         <div className="flex items-center gap-3 px-4 py-3 border-t border-slate-700/40 bg-slate-800/40">
-          {t.userGuess.album?.images?.[2] && (
-            <img src={t.userGuess.album.images[2].url} alt="" className="w-9 h-9 rounded-lg flex-shrink-0" />
+          {t.userGuess.album?.cover_medium && (
+            <img src={t.userGuess.album.cover_medium} alt="" className="w-9 h-9 rounded-lg flex-shrink-0" />
           )}
           <div className="min-w-0">
             <p className="text-xs text-slate-500">Tu respuesta</p>
-            <p className="text-sm text-slate-300 truncate">{t.userGuess.name} — {userGuessArtists}</p>
+            <p className="text-sm text-slate-300 truncate">{t.userGuess.title} — {userGuessArtists}</p>
           </div>
         </div>
       )}

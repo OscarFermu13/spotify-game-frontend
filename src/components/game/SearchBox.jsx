@@ -14,12 +14,12 @@ export default function SearchBox({ searchTerm, onChange, results, onSelect }) {
           {results.map((track) => (
             <li key={track.id} onClick={() => onSelect(track)}
               className="flex items-center gap-3 px-4 py-3 hover:bg-slate-700 cursor-pointer transition">
-              {track.album?.images?.[2] && (
-                <img src={track.album.images[2].url} alt="" className="w-9 h-9 rounded-md flex-shrink-0" />
+              {track.album?.cover_medium && (
+                <img src={track.album.cover_medium} alt="" className="w-9 h-9 rounded-md flex-shrink-0" />
               )}
               <div className="min-w-0">
-                <div className="text-sm text-slate-100 truncate">{track.name}</div>
-                <div className="text-xs text-slate-500 truncate">{track.artists.map((a) => a.name).join(', ')}</div>
+                <div className="text-sm text-slate-100 truncate">{track.title}</div>
+                <div className="text-xs text-slate-500 truncate">{track.artist?.name}</div>
               </div>
             </li>
           ))}

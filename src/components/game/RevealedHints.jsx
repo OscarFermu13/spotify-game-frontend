@@ -17,7 +17,7 @@ function getHintValue(type, track) {
     case 'title_initial':
       return track.name[0].toUpperCase() + '.';
     case 'album_cover':
-      return track.album?.images?.[0]?.url ?? null;
+      return track.album?.cover_big ?? null;
     default:
       return null;
   }

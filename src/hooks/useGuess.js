@@ -15,14 +15,9 @@ export default function useGuess() {
         const body = await res.json();
         const items = (body.data || []).map((item) => ({
           id: item.id,
-          name: item.title,
           title: item.title,
-          artists: [{ name: item.artist?.name || 'Unknown' }],
-          album: {
-            images: item.album?.cover_medium
-              ? Array(3).fill({ url: item.album.cover_medium })
-              : [],
-          },
+          artist: { name: item.artist?.name || 'Unknown' },
+          album: { cover_medium: item.album?.cover_medium },
         }));
         setSearchResults(items);
       } catch (_) { }
