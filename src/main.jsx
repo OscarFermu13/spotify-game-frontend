@@ -8,6 +8,7 @@ import App from './App'
 import SessionPlay from './pages/SessionPlay'
 import Leaderboards from './pages/Leaderboards'
 import Packs from './pages/Packs'
+import Login from './pages/Login'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -17,6 +18,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         <Route path="/session/:id" element={<SessionPlay />} />
         <Route path="/leaderboards" element={<Leaderboards />} />
         <Route path="/packs" element={<Packs />} />
+        <Route path="/login" element={<Login />} />
         <Route path="*" element={
           <div className="min-h-screen bg-gradient-to-b from-slate-100 to-slate-200 p-6">
             <div className="max-w-3xl mx-auto bg-white p-8 rounded-2xl shadow-lg">
