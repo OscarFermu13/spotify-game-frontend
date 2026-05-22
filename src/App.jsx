@@ -47,7 +47,7 @@ export default function App() {
             <EqBars />
             <div>
               <h1 className="text-xl font-black text-white tracking-tight leading-none" style={{ fontFamily: "'Syne', sans-serif" }}>
-                Spotify<span className="text-green-400">Quiz</span>
+                Melod<span className="text-green-400">IQ</span>
               </h1>
               <p className="text-slate-600 text-xs mt-0.5">Adivina canciones. Reta a tus amigos.</p>
             </div>
@@ -148,7 +148,7 @@ export default function App() {
             <span>🏆</span> Leaderboards
           </a>
           <span className="w-px h-4 bg-slate-800" />
-          <span className="text-sm text-slate-700">SpotifyQuiz</span>
+          <span className="text-sm text-slate-700">MelodIQ</span>
         </div>
 
       </div>

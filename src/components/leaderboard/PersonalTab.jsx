@@ -12,8 +12,8 @@ function formatTime(s) {
 function playlistName(url) {
     if (!url) return null;
     try {
-        const id = url.split('playlist/')[1]?.split('?')[0];
-        return id ? `Playlist ${id.slice(0, 8)}…` : url;
+        const match = url.match(/(?:playlist|album)\/(\d+)/);
+        return match ? `Playlist ${match[1].slice(0, 8)}…` : url;
     } catch { return url; }
 }
 

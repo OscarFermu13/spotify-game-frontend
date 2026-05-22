@@ -70,7 +70,7 @@ export default function SessionTab({ sessionId: initialId }) {
                         {data.playlistUrl && (
                             <a href={data.playlistUrl} target="_blank" rel="noopener noreferrer"
                                 className="text-sm text-green-400 hover:text-green-300 underline underline-offset-2 transition">
-                                🎵 Ver en Spotify
+                                🎵 Ver en Deezer
                             </a>
                         )}
                     </div>

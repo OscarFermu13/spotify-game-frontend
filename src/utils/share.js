@@ -12,7 +12,7 @@ export function buildDailyShareText(gameResult) {
 
   const guessed = perTrack.filter((t) => t.guessed).length;
   return [
-    `🎵 SpotifyQuiz · Reto del día`,
+    `🎵 MelodIQ · Reto del día`,
     `📅 ${today}`,
     ``,
     emojiRow,
@@ -28,7 +28,7 @@ export function buildPackShareText(gameResult, packName) {
   const emojiRow = perTrack.map((t) => t.guessed ? '✅' : t.skipped ? '⏭️' : '❌').join('');
   const guessed  = perTrack.filter((t) => t.guessed).length;
   return [
-    `🎵 SpotifyQuiz · ${packName ?? 'Pack'}`,
+    `🎵 MelodIQ · ${packName ?? 'Pack'}`,
     ``,
     emojiRow,
     ``,
@@ -43,7 +43,7 @@ export function buildCustomShareText(gameResult, sessionId) {
   const emojiRow = perTrack.map((t) => t.guessed ? '✅' : t.skipped ? '⏭️' : '❌').join('');
   const guessed  = perTrack.filter((t) => t.guessed).length;
   return [
-    `🎵 SpotifyQuiz`,
+    `🎵 MelodIQ`,
     ``,
     emojiRow,
     ``,

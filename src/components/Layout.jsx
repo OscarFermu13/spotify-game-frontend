@@ -15,7 +15,7 @@ export default function Layout({ children }) {
                     <a href="/" className="flex items-center gap-3">
                         <EqBars />
                         <span className="text-xl font-black text-white tracking-tight" style={{ fontFamily: "'Syne', sans-serif" }}>
-                            Spotify<span className="text-green-400">Quiz</span>
+                            Melod<span className="text-green-400">IQ</span>
                         </span>
                     </a>
                     <a href="/" className="text-sm text-slate-400 hover:text-slate-200 transition">← Inicio</a>

@@ -1,24 +1,21 @@
-# SpotifyQuiz - Frontend 🎵
+# MelodIQ - Frontend 🎵
 
-> This repository contains the **React frontend** for SpotifyQuiz, a daily music guessing game. It integrates the Spotify Web Playback SDK for in-browser audio and communicates with a Node.js backend that proxies all Spotify API calls. The backend lives in a separate repository.
+> This repository contains the **React frontend** for MelodIQ, a daily music guessing game. It uses the [Deezer API](https://developers.deezer.com/api) for audio previews and communicates with a Node.js backend. The backend lives in a separate repository.
 
 ## 🎮 Project Overview
 
 Players hear clips of songs and race to identify them as fast as possible. The faster the guess, the lower the score. Wrong guesses and skips add a time penalty. An optional hint system reveals progressively more information — each hint costs additional seconds.
 
 Three play modes are supported:
-- **Daily challenge** — the same 5 songs for every player worldwide, reshuffled each midnight UTC using a seeded PRNG. Results are shareable (Wordle-style emoji grid).
+- **Daily challenge** — the same songs for every player worldwide, reshuffled each midnight UTC using a seeded PRNG. Results are shareable (Wordle-style emoji grid).
 - **Packs** — curated thematic collections (90s Rock, Reggaeton, etc.) with a fresh random shuffle on each play.
-- **Free mode** — any Spotify playlist, with a shareable session link for multiplayer.
+- **Sessions** — any Deezer playlist, with a shareable session link for multiplayer.
 
 ## ⚡ Key Engineering Features
 
-### 1. Spotify Web Playback SDK Integration
+### 1. Audio Playback via `useAudioPlayer`
 
-The browser plays audio directly through Spotify's SDK without any media files touching our servers.
-
-- **Singleton player:** `useSpotifyPlayer` maintains a module-level player instance that survives React re-renders and page navigation. A mount counter ensures `player.disconnect()` is only called when every consumer has unmounted — this correctly handles React StrictMode's double-mount in development without creating two SDK instances.
-- **Proxy token delivery:** The SDK's `getOAuthToken` callback fetches a fresh token from `GET /api/me/token` rather than reading from state or localStorage, keeping credentials off the client entirely.
+A lightweight `Audio` API wrapper replaces the deprecated Spotify Web Playback SDK. It exposes `{ playing, playError, ready, play, pause, stop, playFromPosition }` and works with Deezer's 30-second MP3 preview URLs.
 
 ### 2. Precise Game Timer
 
@@ -27,9 +24,9 @@ The timer uses `requestAnimationFrame` instead of `setInterval` for sub-millisec
 - **Max-elapsed tracking:** Pausing and replaying a song does not reset the clock. `maxElapsedRef` tracks the furthest point reached — only time spent listening beyond the previous maximum counts.
 - **Freeze on result:** When the player guesses or skips, the timer freezes at the current value. It is reset only when `next()` advances to the following track.
 
-### 3. Cookie-Based Authentication
+### 3. Email/Password Authentication
 
-The JWT lives in an HttpOnly cookie set by the server. The frontend never reads or stores it. A global Axios interceptor catches any 401 response and redirects to the home screen so the user can re-authenticate — this covers token expiry anywhere in the app without per-component error handling.
+Users register or log in via `src/pages/Login.jsx` (email + password). The server responds with a JWT stored in an HttpOnly cookie — the frontend never reads or stores the token. On success, the user is redirected to the home page. A global Axios interceptor catches any 401 response and redirects to `/login`, covering token expiry without per-component error handling.
 
 ### 4. Leaderboards with Game Detail Drawer
 
@@ -46,7 +43,7 @@ The JWT lives in an HttpOnly cookie set by the server. The frontend never reads 
 | Routing | React Router 7 |
 | Styling | Tailwind CSS 3 |
 | HTTP | Axios (global 401 interceptor) |
-| Audio | Spotify Web Playback SDK |
+| Audio | HTML5 Audio API (Deezer previews) |
 
 ## 🗄️ Session Types
 
@@ -63,12 +60,11 @@ The JWT lives in an HttpOnly cookie set by the server. The frontend never reads 
 ### Prerequisites
 - Node.js v18+
 - The backend server running (see backend README)
-- A Spotify account with **Premium** (required by the Web Playback SDK)
 
 ### Installation
 ```bash
 git clone <repo>
-cd spotify-quiz-client
+cd melodiq
 npm install
 ```
 

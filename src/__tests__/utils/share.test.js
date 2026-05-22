@@ -17,7 +17,7 @@ const baseResult = {
 describe('buildDailyShareText', () => {
     it('contiene la cabecera correcta', () => {
         const text = buildDailyShareText(baseResult);
-        expect(text).toContain('SpotifyQuiz · Reto del día');
+        expect(text).toContain('MelodIQ · Reto del día');
     });
 
     it('contiene el tiempo total formateado', () => {
