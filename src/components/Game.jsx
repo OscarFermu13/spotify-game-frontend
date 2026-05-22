@@ -1,7 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
-import useSpotifyPlayer from '../hooks/useSpotifyPlayer';
-import useGameTimer from '../hooks/useGameTimer';
 import useGamePlayback from '../hooks/useGamePlayback';
+import useGameTimer from '../hooks/useGameTimer';
 import useGuess from '../hooks/useGuess';
 
 import TrackCounter from './game/TrackCounter';
@@ -14,10 +13,8 @@ import ResultBanner from './game/ResultBanner';
 import SummaryCard from './game/SummaryCard';
 
 export default function Game({ tracks, penalty, apiBase, onFinish, postGameSlot }) {
-  const { player, deviceId, ready } = useSpotifyPlayer(apiBase);
-
   const timer = useGameTimer();
-  const playback = useGamePlayback({ apiBase, deviceId, ready, player });
+  const playback = useGamePlayback();
   const guess = useGuess({ apiBase });
 
   const [index, setIndex] = useState(0);
@@ -38,11 +35,13 @@ export default function Game({ tracks, penalty, apiBase, onFinish, postGameSlot 
   // ── Handlers ───────────────────────────────────────────────────────────────
 
   const handlePlay = () => {
-    playback.play(current.uri, timer.start);
+    timer.start();
+    playback.play(current);
   };
 
   const handlePause = () => {
-    playback.pause(timer.pause);
+    timer.pause();
+    playback.pause();
   };
 
   const stopTimerAndRecord = (guessedCorrect, skipped = false, userGuess = null) => {
@@ -72,7 +71,8 @@ export default function Game({ tracks, penalty, apiBase, onFinish, postGameSlot 
   const handlePass = async () => {
     if (!confirmingPass) { setConfirmingPass(true); return; }
     setConfirmingPass(false);
-    await playback.pause(timer.pause);
+    timer.pause();
+    playback.pause();
     stopTimerAndRecord(false, true);
     setResult({ correct: false, skipped: true, correctTrack: current });
   };
@@ -105,9 +105,9 @@ export default function Game({ tracks, penalty, apiBase, onFinish, postGameSlot 
 
   // ── Auto-play canción correcta al revelar resultado ─────────────────────
   useEffect(() => {
-    if (!result || !ready || !deviceId) return;
+    if (!result) return;
     const positionMs = Math.floor((result.correctTrack.duration_ms || 0) * 0.45);
-    playback.playFromPosition(result.correctTrack.uri, positionMs);
+    playback.playFromPosition(result.correctTrack.previewUrl, positionMs);
   }, [result]);
 
   // ── onFinish ───────────────────────────────────────────────────────────────
@@ -181,7 +181,7 @@ export default function Game({ tracks, penalty, apiBase, onFinish, postGameSlot 
 
       <PlayControls
         playing={playback.playing}
-        ready={ready}
+        ready={playback.ready}
         result={result}
         confirmingPass={confirmingPass}
         onPlay={handlePlay}
