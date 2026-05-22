@@ -18,5 +18,5 @@ if (missing.length > 0 && import.meta.env.PROD) {
   );
 }
 
-export const API_BASE = import.meta.env.VITE_API_BASE || 'http://127.0.0.1:4000';
+export const API_BASE = import.meta.env.VITE_API_BASE || '';
 export const FRONTEND_URL = import.meta.env.VITE_FRONTEND_URL || window.location.origin;

@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
+import axios from 'axios';
+import { API_BASE } from '../config/env';
 
 export default function useGuess() {
   const [guessing, setGuessing] = useState(false);
@@ -9,11 +11,10 @@ export default function useGuess() {
     if (searchTerm.length <= 2) { setSearchResults([]); return; }
     const t = setTimeout(async () => {
       try {
-        const res = await fetch(
-          `https://api.deezer.com/search?q=${encodeURIComponent(searchTerm)}&type=track&limit=5`
-        );
-        const body = await res.json();
-        const items = (body.data || []).map((item) => ({
+        const { data } = await axios.get(`${API_BASE}/api/deezer/search`, {
+          params: { q: searchTerm },
+        });
+        const items = (data.data || []).map((item) => ({
           id: item.id,
           title: item.title,
           artist: { name: item.artist?.name || 'Unknown' },
