@@ -15,8 +15,7 @@ export default function Login() {
 
   const isRegister = mode === 'register';
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
     setError(null);
     setSubmitting(true);
 
@@ -26,7 +25,7 @@ export default function Login() {
         : { email, password };
 
       await axios.post(`${API_BASE}/auth/${mode}`, payload);
-      navigate('/');
+      window.location.href = '/';
     } catch (err) {
       const msg =
         err.response?.data?.error ||
@@ -58,7 +57,7 @@ export default function Login() {
             : 'Accede con tu email y contraseña'}
         </p>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={(e) => e.preventDefault()} className="space-y-4" onKeyDown={(e) => e.key === 'Enter' && !submitting && handleSubmit()}>
           <div>
             <label className="block text-xs text-slate-500 mb-1.5 ml-1">Email</label>
             <input
@@ -106,8 +105,9 @@ export default function Login() {
           )}
 
           <button
-            type="submit"
+            type="button"
             disabled={submitting}
+            onClick={handleSubmit}
             className="w-full py-3 bg-green-500 hover:bg-green-400 disabled:bg-slate-800 disabled:text-slate-600 text-black font-bold rounded-xl transition hover:scale-[1.01] active:scale-[0.99] disabled:cursor-not-allowed disabled:hover:scale-100 text-sm"
           >
             {submitting ? (
