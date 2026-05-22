@@ -15,7 +15,7 @@ import SummaryCard from './game/SummaryCard';
 export default function Game({ tracks, penalty, apiBase, onFinish, postGameSlot }) {
   const timer = useGameTimer();
   const playback = useGamePlayback();
-  const guess = useGuess({ apiBase });
+  const guess = useGuess();
 
   const [index, setIndex] = useState(0);
   const [perTrackTime, setPerTrackTime] = useState([]);
@@ -82,7 +82,7 @@ export default function Game({ tracks, penalty, apiBase, onFinish, postGameSlot 
   };
 
   const handleSelectGuess = (selected) => {
-    const guessedCorrect = selected.name === current.name;
+    const guessedCorrect = selected.title === current.name;
     stopTimerAndRecord(guessedCorrect, false, guessedCorrect ? null : selected);
     setResult({ correct: guessedCorrect, skipped: false, correctTrack: current });
     guess.closeGuess();
