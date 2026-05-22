@@ -25,7 +25,7 @@ export default function Login() {
         : { email, password };
 
       await axios.post(`${API_BASE}/auth/${mode}`, payload);
-      window.location.href = '/';
+      navigate('/');
     } catch (err) {
       const msg =
         err.response?.data?.error ||
