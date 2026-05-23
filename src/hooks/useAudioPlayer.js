@@ -50,10 +50,14 @@ export default function useAudioPlayer() {
   const playFromPosition = useCallback((url, positionMs = 0) => {
     const audio = audioRef.current;
     if (!audio) return;
-
     audio.src = url;
-    audio.currentTime = positionMs / 1000;
-
+    if (positionMs > 0) {
+      const onMeta = () => {
+        audio.removeEventListener('loadedmetadata', onMeta);
+        audio.currentTime = positionMs / 1000;
+      };
+      audio.addEventListener('loadedmetadata', onMeta);
+    }
     audio.play().then(() => {
       setPlaying(true);
       setPlayError(null);
