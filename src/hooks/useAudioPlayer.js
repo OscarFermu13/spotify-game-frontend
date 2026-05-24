@@ -51,20 +51,27 @@ export default function useAudioPlayer() {
     const audio = audioRef.current;
     if (!audio) return;
     audio.src = url;
+
+    const startPlay = () => {
+      audio.play().then(() => {
+        setPlaying(true);
+        setPlayError(null);
+      }).catch(() => {
+        setPlaying(false);
+        setPlayError('No se pudo reproducir el audio');
+      });
+    };
+
     if (positionMs > 0) {
       const onMeta = () => {
         audio.removeEventListener('loadedmetadata', onMeta);
         audio.currentTime = positionMs / 1000;
+        startPlay();
       };
       audio.addEventListener('loadedmetadata', onMeta);
+    } else {
+      startPlay();
     }
-    audio.play().then(() => {
-      setPlaying(true);
-      setPlayError(null);
-    }).catch(() => {
-      setPlaying(false);
-      setPlayError('No se pudo reproducir el audio');
-    });
   }, []);
 
   return { playing, playError, ready: true, play, pause, stop, playFromPosition };
