@@ -32,6 +32,22 @@ export default function useGameTimer() {
     };
   }, [isRunning]);
 
+  // Pausa el timer automáticamente cuando se oculta la pestaña
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden && playStartRef.current) {
+        maxElapsedRef.current = Math.max(
+          maxElapsedRef.current,
+          (Date.now() - playStartRef.current) / 1000
+        );
+        playStartRef.current = null;
+        setIsRunning(false);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, []);
+
   const start = () => {
     if (!isRunning) {
       playStartRef.current = Date.now();

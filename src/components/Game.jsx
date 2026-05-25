@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import useGamePlayback from '../hooks/useGamePlayback';
 import useGameTimer from '../hooks/useGameTimer';
 import useGuess from '../hooks/useGuess';
@@ -23,9 +23,36 @@ export default function Game({ tracks, penalty, apiBase, onFinish, postGameSlot 
   const [summaryShown, setSummaryShown] = useState(false);
   const [confirmingPass, setConfirmingPass] = useState(false);
   const [usedHints, setUsedHints] = useState([]);
+  const [inactiveGameOver, setInactiveGameOver] = useState(false);
 
   const current = tracks[index];
   const hintTimeCost = usedHints.length * 2;
+
+  // ── Inactividad por cambio de pestaña ──────────────────────────────────────
+  const INACTIVITY_TIMEOUT = 120_000;
+  const hiddenSinceRef = useRef(null);
+  const inactivityHandlerRef = useRef();
+
+  inactivityHandlerRef.current = () => {
+    if (summaryShown) return;
+
+    if (!result && timer.isRunning) {
+      timer.pause();
+      playback.stop();
+      stopTimerAndRecord(false, true);
+    }
+
+    playback.stop();
+    guess.closeGuess();
+    setUsedHints([]);
+    setResult(null);
+    timer.reset();
+    setInactiveGameOver(true);
+  };
+
+  const handleViewResults = () => {
+    setSummaryShown(true);
+  };
 
   const totalTime = useMemo(
     () => perTrackTime.reduce((acc, t) => acc + t.timeTaken + (t.skipped ? penalty : 0), 0),
@@ -123,6 +150,47 @@ export default function Game({ tracks, penalty, apiBase, onFinish, postGameSlot 
     }));
     onFinish({ totalTime, perTrack });
   }, [summaryShown]);
+
+  // ── Visibility change (inactividad) ────────────────────────────────────────
+  useEffect(() => {
+    const handleVisibility = () => {
+      if (document.hidden) {
+        hiddenSinceRef.current = Date.now();
+        timer.pause();
+        playback.pause();
+      } else if (hiddenSinceRef.current !== null) {
+        const elapsed = Date.now() - hiddenSinceRef.current;
+        hiddenSinceRef.current = null;
+        if (elapsed > INACTIVITY_TIMEOUT) {
+          inactivityHandlerRef.current?.();
+        }
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ── Pantalla de juego terminado por inactividad ────────────────────────────
+  if (inactiveGameOver && !summaryShown) {
+    return (
+      <div className="flex flex-col items-center justify-center py-24 text-center">
+        <div className="text-5xl mb-4">⏰</div>
+        <h2 className="text-2xl font-black text-white mb-2" style={{ fontFamily: "'Syne', sans-serif" }}>
+          Juego terminado por inactividad
+        </h2>
+        <p className="text-slate-400 mb-8 max-w-sm">
+          Has estado fuera demasiado tiempo. La partida ha finalizado.
+        </p>
+        <button
+          onClick={handleViewResults}
+          className="px-6 py-3 bg-green-500 hover:bg-green-400 text-black font-bold rounded-xl transition"
+        >
+          Ver resultados
+        </button>
+      </div>
+    );
+  }
 
   // ── Summary ────────────────────────────────────────────────────────────────
   if (summaryShown) {
