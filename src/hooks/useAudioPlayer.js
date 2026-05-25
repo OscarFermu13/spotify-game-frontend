@@ -27,7 +27,10 @@ export default function useAudioPlayer() {
 
   const play = useCallback(() => {
     const audio = audioRef.current;
-    if (!audio || !audio.src) return;
+    if (!audio || !audio.src) {
+      if (!audio?.src) console.warn('useAudioPlayer: play() called without a source');
+      return;
+    }
 
     audio.play().then(() => {
       setPlaying(true);
