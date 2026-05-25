@@ -1,5 +1,5 @@
 export default function SummaryCard({ t, penalty, i }) {
-  const correctArtists = Array.isArray(t.artist) ? t.artist.map((a) => a.name).join(', ') : t.artist;
+  const correctArtists = Array.isArray(t.artists) ? t.artists.map((a) => a.name).join(', ') : t.artists;
   const userGuessArtists = t.userGuess?.artist?.name ?? null;
   const coverUrl = t.guessed
     ? t.album?.cover_medium

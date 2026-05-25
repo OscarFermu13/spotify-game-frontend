@@ -82,7 +82,7 @@ export default function Game({ tracks, penalty, apiBase, onFinish, postGameSlot 
       arr[index] = {
         trackId: current.id,
         name: current.name,
-        artist: current.artists,
+        artists: current.artists,
         album: current.album,
         timeTaken,
         baseTime: elapsed,
