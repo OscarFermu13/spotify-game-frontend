@@ -6,10 +6,8 @@ axios.interceptors.response.use(
   (res) => res,
   (err) => {
     if (err.response?.status === 401) {
-      const isAuthRoute = ['/auth/login', '/auth/callback'].some((p) =>
-        window.location.pathname.startsWith(p)
-      );
-      if (!isAuthRoute && window.location.pathname !== '/') {
+      const onLoginPage = window.location.pathname === '/login';
+      if (!onLoginPage && window.location.pathname !== '/') {
         window.location.href = '/login';
       }
     }

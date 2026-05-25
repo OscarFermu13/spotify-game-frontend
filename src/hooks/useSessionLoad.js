@@ -81,7 +81,7 @@ export default function useSessionLoad(sessionId) {
                 console.error('Error cargando sesión:', e);
                 const resolved = resolveErrorMessage(e);
                 if (resolved.redirect) {
-                    navigate('/');
+                    navigate('/login');
                 } else {
                     setError(resolved.message);
                 }
