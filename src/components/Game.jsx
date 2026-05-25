@@ -95,13 +95,14 @@ export default function Game({ tracks, penalty, apiBase, onFinish, postGameSlot 
     });
   };
 
-  const handlePass = async () => {
+  const handlePass = () => {
     if (!confirmingPass) { setConfirmingPass(true); return; }
     setConfirmingPass(false);
     timer.pause();
     playback.pause();
     stopTimerAndRecord(false, true);
     setResult({ correct: false, skipped: true, correctTrack: current });
+    playCorrectAnswer();
   };
 
   const handleGuessClick = () => {
@@ -113,6 +114,7 @@ export default function Game({ tracks, penalty, apiBase, onFinish, postGameSlot 
     stopTimerAndRecord(guessedCorrect, false, guessedCorrect ? null : selected);
     setResult({ correct: guessedCorrect, skipped: false, correctTrack: current });
     guess.closeGuess();
+    playCorrectAnswer();
   };
 
   const handleNext = async () => {
@@ -130,12 +132,10 @@ export default function Game({ tracks, penalty, apiBase, onFinish, postGameSlot 
     if (!usedHints.includes(type)) setUsedHints((prev) => [...prev, type]);
   };
 
-  // ── Auto-play canción correcta al revelar resultado ─────────────────────
-  useEffect(() => {
-    if (!result) return;
-    const positionMs = Math.floor((result.correctTrack.duration_ms || 0) * 0.45);
-    playback.playFromPosition(result.correctTrack.previewUrl, positionMs);
-  }, [result]);
+  const playCorrectAnswer = () => {
+    const positionMs = Math.floor((current.duration_ms || 0) * 0.45);
+    playback.playFromPosition(current.previewUrl, positionMs);
+  };
 
   // ── onFinish ───────────────────────────────────────────────────────────────
   useEffect(() => {

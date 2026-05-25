@@ -52,25 +52,22 @@ export default function useAudioPlayer() {
     if (!audio) return;
     audio.src = url;
 
-    const startPlay = () => {
-      audio.play().then(() => {
+    audio.play()
+      .then(() => {
         setPlaying(true);
         setPlayError(null);
-      }).catch(() => {
+      })
+      .catch(() => {
         setPlaying(false);
         setPlayError('No se pudo reproducir el audio');
       });
-    };
 
     if (positionMs > 0) {
       const onMeta = () => {
         audio.removeEventListener('loadedmetadata', onMeta);
         audio.currentTime = positionMs / 1000;
-        startPlay();
       };
       audio.addEventListener('loadedmetadata', onMeta);
-    } else {
-      startPlay();
     }
   }, []);
 
