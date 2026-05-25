@@ -3,6 +3,7 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 export default function useAudioPlayer() {
   const audioRef = useRef(null);
   const [playing, setPlaying] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [playError, setPlayError] = useState(null);
 
   useEffect(() => {
@@ -12,8 +13,11 @@ export default function useAudioPlayer() {
     audio.addEventListener('ended', () => setPlaying(false));
     audio.addEventListener('error', () => {
       setPlaying(false);
+      setLoading(false);
       setPlayError('Error al reproducir el audio');
     });
+    audio.addEventListener('waiting', () => setLoading(true));
+    audio.addEventListener('canplay', () => setLoading(false));
 
     return () => {
       audio.pause();
@@ -45,20 +49,24 @@ export default function useAudioPlayer() {
     audio.pause();
     audio.currentTime = 0;
     setPlaying(false);
+    setLoading(false);
   }, []);
 
   const playFromPosition = useCallback((url, positionMs = 0) => {
     const audio = audioRef.current;
     if (!audio) return;
     audio.src = url;
+    setLoading(true);
 
     audio.play()
       .then(() => {
         setPlaying(true);
         setPlayError(null);
+        setLoading(false);
       })
       .catch(() => {
         setPlaying(false);
+        setLoading(false);
         setPlayError('No se pudo reproducir el audio');
       });
 
@@ -71,5 +79,5 @@ export default function useAudioPlayer() {
     }
   }, []);
 
-  return { playing, playError, ready: true, play, pause, stop, playFromPosition };
+  return { playing, loading, playError, ready: !loading, play, pause, stop, playFromPosition };
 }

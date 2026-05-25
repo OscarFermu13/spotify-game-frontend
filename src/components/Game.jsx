@@ -240,8 +240,8 @@ export default function Game({ tracks, penalty, apiBase, onFinish, postGameSlot 
             <div key={s} className="absolute inset-0 rounded-full border border-slate-800" style={{ margin: `${(144 - s * 2) / 8}%` }} />
           ))}
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className={`w-10 h-10 rounded-full flex items-center justify-center text-lg transition-colors duration-300 ${playback.playing ? 'bg-green-500' : 'bg-slate-700'}`}>
-              {playback.playing ? '♪' : '?'}
+            <div className={`w-10 h-10 rounded-full flex items-center justify-center text-lg transition-colors duration-300 ${playback.loading ? 'bg-amber-500 animate-pulse' : playback.playing ? 'bg-green-500' : 'bg-slate-700'}`}>
+              {playback.loading ? '…' : playback.playing ? '♪' : '?'}
             </div>
           </div>
         </div>
@@ -249,7 +249,7 @@ export default function Game({ tracks, penalty, apiBase, onFinish, postGameSlot 
 
       <PlayControls
         playing={playback.playing}
-        ready={playback.ready}
+        loading={playback.loading}
         result={result}
         confirmingPass={confirmingPass}
         onPlay={handlePlay}

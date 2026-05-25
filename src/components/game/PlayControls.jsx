@@ -1,4 +1,4 @@
-export default function PlayControls({ playing, ready, result, confirmingPass, onPlay, onPause, onGuess, onPass, onCancelPass, guessing }) {
+export default function PlayControls({ playing, loading, result, confirmingPass, onPlay, onPause, onGuess, onPass, onCancelPass, guessing }) {
   return (
     <div className="flex flex-wrap gap-3 justify-center">
       {playing ? (
@@ -11,10 +11,10 @@ export default function PlayControls({ playing, ready, result, confirmingPass, o
           Pausar
         </button>
       ) : (
-        <button onClick={onPlay} disabled={!ready || !!result}
+        <button onClick={onPlay} disabled={loading || !!result}
           className="flex items-center gap-2 px-5 py-2.5 bg-green-500 hover:bg-green-400 text-black font-bold rounded-xl transition disabled:opacity-40">
           <svg viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4"><path d="M8 5v14l11-7z" /></svg>
-          {ready ? 'Reproducir' : 'Cargando…'}
+          {loading ? 'Cargando…' : 'Reproducir'}
         </button>
       )}
 

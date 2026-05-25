@@ -22,6 +22,7 @@ export default function useGamePlayback() {
 
   return {
     playing: audio.playing,
+    loading: audio.loading,
     playError: audio.playError,
     ready: audio.ready,
     play,
