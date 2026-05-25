@@ -110,7 +110,7 @@ export default function Game({ tracks, penalty, apiBase, onFinish, postGameSlot 
   };
 
   const handleSelectGuess = (selected) => {
-    const guessedCorrect = selected.title === current.name;
+    const guessedCorrect = selected.id === current.id;
     stopTimerAndRecord(guessedCorrect, false, guessedCorrect ? null : selected);
     setResult({ correct: guessedCorrect, skipped: false, correctTrack: current });
     guess.closeGuess();
