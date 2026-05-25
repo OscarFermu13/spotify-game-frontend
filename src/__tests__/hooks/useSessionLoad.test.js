@@ -19,7 +19,7 @@ const DAILY_GAME_ID = 'clgameda1ly567890abcdef';
 function makeSessionResponse(source = 'custom', overrides = {}) {
     return {
         id: SESSION_ID,
-        playlistUrl: 'https://open.spotify.com/playlist/37i9dQZEVXbMDoHDwVN2tF',
+        playlistUrl: 'https://deezer.com/playlist/123456789',
         isPublic: true,
         penalty: 5,
         source,
@@ -139,7 +139,7 @@ describe('useSessionLoad', () => {
     });
 
     describe('manejo de errores', () => {
-        it('redirige a / si la respuesta es 401', async () => {
+        it('redirige a /login si la respuesta es 401', async () => {
             axios.get.mockRejectedValueOnce({
                 response: { status: 401, data: { code: 'NO_TOKEN' } },
             });
@@ -148,7 +148,7 @@ describe('useSessionLoad', () => {
 
             await waitFor(() => expect(result.current.loading).toBe(false));
 
-            expect(mockNavigate).toHaveBeenCalledWith('/');
+            expect(mockNavigate).toHaveBeenCalledWith('/login');
             expect(result.current.error).toBeNull();
         });
 
