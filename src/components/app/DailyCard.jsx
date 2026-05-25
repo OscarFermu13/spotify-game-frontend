@@ -1,4 +1,4 @@
-export default function DailyCard({ daily, onPlay, onLeaderboard }) {
+export default function DailyCard({ daily, dailyError, dailyLoading, onPlay, onLeaderboard }) {
   const dateStr = daily?.dailyDate
     ? new Date(daily.dailyDate).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })
     : 'Hoy';
@@ -16,14 +16,16 @@ export default function DailyCard({ daily, onPlay, onLeaderboard }) {
             <p className="text-white font-black text-lg leading-tight capitalize mb-1" style={{ fontFamily: "'Syne', sans-serif" }}>
               {dateStr}
             </p>
-            {daily ? (
+            {dailyError ? (
+              <p className="text-red-400 text-sm">{dailyError}</p>
+            ) : dailyLoading ? (
+              <p className="text-slate-600 text-sm animate-pulse">Cargando…</p>
+            ) : daily ? (
               <p className="text-slate-400 text-sm">
                 {daily.tracks?.length ?? 5} canciones ·{' '}
                 <span className="text-slate-300">{daily.playerCount ?? 0} jugadores hoy</span>
               </p>
-            ) : (
-              <p className="text-slate-600 text-sm animate-pulse">Cargando…</p>
-            )}
+            ) : null}
             {daily?.alreadyCompleted && (
               <div className="mt-2.5 inline-flex items-center gap-1.5 text-xs text-green-400 bg-green-500/10 border border-green-500/20 px-2.5 py-1 rounded-full">
                 ✓ Ya completado hoy

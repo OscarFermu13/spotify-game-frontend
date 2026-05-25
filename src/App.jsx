@@ -11,8 +11,10 @@ const inputCls = "w-full px-4 py-3 rounded-xl border border-slate-800 bg-slate-8
 
 export default function App() {
   const navigate = useNavigate();
-  const { user, daily, packs, isAuthenticated, authChecking, logout } = useHomeData();
+  const { user, daily, dailyError, dailyLoading, packs, isAuthenticated, authChecking, logout, updateUser } = useHomeData();
   const { playing: playingPack, playPack: handlePlayPack } = usePackPlay();
+  const [editingName, setEditingName] = useState(false);
+  const [nameInput, setNameInput] = useState('');
 
   const [joinInput, setJoinInput] = useState('');
 
@@ -55,7 +57,29 @@ export default function App() {
           <div className="flex items-center gap-3">
             {isAuthenticated ? (
               <>
-                <span className="text-sm text-slate-200 font-medium">{user?.name}</span>
+                {editingName ? (
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      value={nameInput}
+                      onChange={(e) => setNameInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          updateUser(nameInput);
+                          setEditingName(false);
+                        }
+                        if (e.key === 'Escape') setEditingName(false);
+                      }}
+                      className="w-32 px-2 py-1 rounded-lg border border-slate-700 bg-slate-800 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-green-500/40"
+                      autoFocus
+                      onBlur={() => setEditingName(false)}
+                    />
+                  </div>
+                ) : (
+                  <button onClick={() => { setNameInput(user?.displayName || user?.name || ''); setEditingName(true); }}
+                    className="text-sm text-slate-200 font-medium hover:text-green-400 transition">
+                    {user?.name}
+                  </button>
+                )}
                 <button onClick={logout} className="text-xs text-slate-600 hover:text-slate-400 transition">Salir</button>
               </>
             ) : (
@@ -73,6 +97,8 @@ export default function App() {
             <SectionLabel>Reto del día</SectionLabel>
             <DailyCard
               daily={daily}
+              dailyError={dailyError}
+              dailyLoading={dailyLoading}
               onPlay={() => navigate(`/session/${daily.sessionId}`)}
               onLeaderboard={() => navigate('/leaderboards?tab=daily')}
             />
