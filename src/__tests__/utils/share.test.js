@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { FRONTEND_URL } from '../../config/env';
 import {
     buildDailyShareText,
     buildPackShareText,
@@ -37,7 +38,7 @@ describe('buildDailyShareText', () => {
 
     it('contiene la URL del frontend', () => {
         const text = buildDailyShareText(baseResult);
-        expect(text).toContain('http://localhost:5173');
+        expect(text).toContain(FRONTEND_URL);
     });
 
     it('con todas correctas muestra tres ✅', () => {
@@ -100,7 +101,7 @@ describe('buildPackShareText', () => {
 
     it('contiene la URL del frontend', () => {
         const text = buildPackShareText(baseResult, '90s Rock');
-        expect(text).toContain('http://localhost:5173');
+        expect(text).toContain(FRONTEND_URL);
     });
 });
 
@@ -109,7 +110,7 @@ describe('buildCustomShareText', () => {
 
     it('contiene la URL de la sesión', () => {
         const text = buildCustomShareText(baseResult, sessionId);
-        expect(text).toContain(`http://localhost:5173/session/${sessionId}`);
+        expect(text).toContain(`${FRONTEND_URL}/session/${sessionId}`);
     });
 
     it('contiene el tiempo total formateado', () => {
