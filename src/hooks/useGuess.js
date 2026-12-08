@@ -11,7 +11,7 @@ export default function useGuess() {
     if (searchTerm.length <= 2) { setSearchResults([]); return; }
     const t = setTimeout(async () => {
       try {
-        const { data } = await axios.get(`${API_BASE}/api/deezer/search`, {
+        const { data } = await axios.get(`${API_BASE}/api/spotify/search`, {
           params: { q: searchTerm },
         });
         const items = (data.data || []).map((item) => ({

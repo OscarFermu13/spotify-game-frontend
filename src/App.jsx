@@ -2,21 +2,46 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import EqBars from './components/EqBars';
 import SectionLabel from './components/app/SectionLabel';
-import DailyCard from './components/app/DailyCard';
-import PackPreviewCard from './components/app/PackPreviewCard';
+import PlaylistCard from './components/app/PlaylistCard';
+import SpotifyLoginButton from './components/SpotifyLoginButton';
+import { spotifyLoginUrl } from './utils/spotifyLogin';
 import useHomeData from './hooks/useHomeData';
-import usePackPlay from './hooks/usePackPlay';
+import useCreateSession from './hooks/useCreateSession';
 
+const LOGIN_ERRORS = {
+  access_denied: 'Has cancelado el inicio de sesión con Spotify.',
+  auth_failed: 'No se pudo iniciar sesión con Spotify. Comprueba que tu cuenta está añadida a la app en el dashboard de Spotify.',
+};
+
+const selectCls = "w-full px-3 py-2.5 rounded-xl border border-slate-800 bg-slate-800/50 text-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-green-500/40 focus:border-green-500/40 transition disabled:opacity-50";
 const inputCls = "w-full px-4 py-3 rounded-xl border border-slate-800 bg-slate-800/50 text-slate-100 placeholder-slate-600 text-sm focus:outline-none focus:ring-2 focus:ring-green-500/40 focus:border-green-500/40 transition disabled:opacity-50";
 
 export default function App() {
   const navigate = useNavigate();
-  const { user, daily, dailyError, dailyLoading, packs, isAuthenticated, authChecking, logout, updateUser } = useHomeData();
-  const { playing: playingPack, playPack: handlePlayPack } = usePackPlay();
+  const { user, playlists, playlistsLoading, playlistsError, isAuthenticated, authChecking, logout, updateUser } = useHomeData();
+  const { creating, createSession } = useCreateSession();
+  const [selectedPlaylist, setSelectedPlaylist] = useState(null);
+  const [playlistUrl, setPlaylistUrl] = useState('');
+  const [count, setCount] = useState(10);
+  const [penalty, setPenalty] = useState(5);
+  const [createError, setCreateError] = useState(null);
+  const loginErrorCode = new URLSearchParams(window.location.search).get('login_error');
+  const loginError = loginErrorCode ? (LOGIN_ERRORS[loginErrorCode] || LOGIN_ERRORS.auth_failed) : null;
   const [editingName, setEditingName] = useState(false);
   const [nameInput, setNameInput] = useState('');
 
   const [joinInput, setJoinInput] = useState('');
+
+  const handleCreateSession = () => {
+    setCreateError(null);
+    createSession({
+      playlistUrl: selectedPlaylist?.url || playlistUrl.trim(),
+      count,
+      penalty,
+      onSuccess: (sessionId) => navigate(`/session/${sessionId}`),
+      onError: setCreateError,
+    });
+  };
 
   const joinSession = () => {
     const s = joinInput.trim();
@@ -31,8 +56,6 @@ export default function App() {
       </div>
     );
   }
-
-  const displayPacks = packs.filter((p) => p.unlocked).slice(0, 4);
 
   return (
     <div className="min-h-screen bg-slate-950 text-white" style={{ fontFamily: "'DM Sans', sans-serif" }}>
@@ -80,69 +103,69 @@ export default function App() {
                     {user?.name}
                   </button>
                 )}
+                <a href={spotifyLoginUrl(true)} className="text-xs text-slate-600 hover:text-slate-400 transition">Cambiar cuenta</a>
                 <button onClick={logout} className="text-xs text-slate-600 hover:text-slate-400 transition">Salir</button>
               </>
             ) : (
-              <a href="/login"
-                className="px-4 py-2 bg-green-500 hover:bg-green-400 text-black text-sm font-bold rounded-xl transition hover:scale-105 active:scale-95">
-                Iniciar sesión
-              </a>
+              <SpotifyLoginButton />
             )}
           </div>
         </header>
 
-        {/* Daily */}
+        {loginError && (
+          <div className="mb-8 px-4 py-3 bg-red-500/10 border border-red-500/30 text-red-400 rounded-xl text-sm text-center">
+            {loginError}
+          </div>
+        )}
+
+        {/* Nueva partida */}
         {isAuthenticated && (
           <section className="mb-10">
-            <SectionLabel>Reto del día</SectionLabel>
-            <DailyCard
-              daily={daily}
-              dailyError={dailyError}
-              dailyLoading={dailyLoading}
-              onPlay={() => navigate(`/session/${daily.sessionId}`)}
-              onLeaderboard={() => navigate('/leaderboards?tab=daily')}
-            />
-          </section>
-        )}
-
-        {/* Packs */}
-        {isAuthenticated && displayPacks.length > 0 && (
-          <section className="mb-10">
-            <SectionLabel action={
-              <a href="/packs" className="text-xs text-slate-500 hover:text-slate-300 transition shrink-0">Ver todos →</a>
-            }>
-              Packs
-            </SectionLabel>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {displayPacks.map((pack) => (
-                <PackPreviewCard
-                  key={pack.id}
-                  pack={pack}
-                  loading={playingPack === pack.slug}
-                  onClick={() => handlePlayPack(pack)}
-                />
-              ))}
-            </div>
-            {packs.length > 4 && (
-              <button onClick={() => navigate('/packs')}
-                className="mt-3 w-full py-2.5 rounded-xl border border-slate-800 bg-slate-900/50 hover:border-slate-700 hover:bg-slate-800/50 text-slate-500 hover:text-slate-300 text-sm transition">
-                Ver los {packs.length} packs disponibles
-              </button>
-            )}
-          </section>
-        )}
-
-        {isAuthenticated && packs.length === 0 && !authChecking && (
-          <section className="mb-10">
-            <SectionLabel>Packs</SectionLabel>
-            <a href="/packs"
-              className="flex items-center justify-between px-5 py-4 rounded-2xl border border-slate-800 bg-slate-900/50 hover:border-slate-700 hover:bg-slate-800/50 transition group">
-              <div>
-                <p className="text-sm font-bold text-slate-200 group-hover:text-white transition">🎮 Explorar packs</p>
-                <p className="text-xs text-slate-500 mt-0.5">Colecciones temáticas curadas — cada partida es diferente</p>
+            <SectionLabel>Nueva partida</SectionLabel>
+            <div className="space-y-3">
+              {playlistsLoading && <p className="text-sm text-slate-500">Cargando tus playlists…</p>}
+              {playlistsError && <p className="text-sm text-red-400">{playlistsError}</p>}
+              {!user?.spotifyId && (
+                <p className="text-sm text-slate-400">
+                  Tu cuenta no está conectada a Spotify. <a href={spotifyLoginUrl()} className="text-green-500 underline underline-offset-2">Conectar</a>
+                </p>
+              )}
+              {playlists.length > 0 && (
+                <div className="max-h-72 overflow-y-auto space-y-1.5 pr-0.5">
+                  {playlists.map((pl) => (
+                    <PlaylistCard key={pl.id} pl={pl} selected={selectedPlaylist?.id === pl.id}
+                      onClick={() => { setSelectedPlaylist(pl); setPlaylistUrl(''); setCreateError(null); }} />
+                  ))}
+                </div>
+              )}
+              <input value={playlistUrl}
+                onChange={(e) => { setPlaylistUrl(e.target.value); setSelectedPlaylist(null); setCreateError(null); }}
+                disabled={creating} className={inputCls}
+                placeholder="O pega la URL de una playlist tuya de Spotify…" />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs text-slate-500 mb-1.5 ml-1">Canciones</label>
+                  <select value={count} onChange={(e) => setCount(Number(e.target.value))} disabled={creating} className={selectCls}>
+                    {[3, 5, 10, 15, 20].map((n) => <option key={n} value={n}>{n} canciones</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs text-slate-500 mb-1.5 ml-1">Penalización</label>
+                  <div className="relative">
+                    <input type="number" min="0" max="60" value={penalty}
+                      onChange={(e) => setPenalty(Number(e.target.value))}
+                      disabled={creating} className={inputCls} />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-600 pointer-events-none">seg</span>
+                  </div>
+                </div>
               </div>
-              <span className="text-slate-600 group-hover:text-slate-400 transition text-lg">→</span>
-            </a>
+              {createError && <p className="text-sm text-red-400">{createError}</p>}
+              <button onClick={handleCreateSession}
+                disabled={creating || (!selectedPlaylist && !playlistUrl.trim())}
+                className="w-full py-3 bg-green-500 hover:bg-green-400 disabled:bg-slate-800 disabled:text-slate-600 text-black font-bold rounded-xl transition disabled:cursor-not-allowed text-sm">
+                {creating ? 'Creando partida…' : 'Jugar →'}
+              </button>
+            </div>
           </section>
         )}
 
@@ -160,8 +183,8 @@ export default function App() {
           </div>
           {!isAuthenticated && (
             <p className="text-xs text-slate-600 mt-2 ml-1">
-              <a href="/login" className="text-green-500 hover:text-green-400 underline underline-offset-2 transition">
-                Inicia sesión
+              <a href={spotifyLoginUrl()} className="text-green-500 hover:text-green-400 underline underline-offset-2 transition">
+                Conecta Spotify
               </a>{' '}
               para unirte
             </p>

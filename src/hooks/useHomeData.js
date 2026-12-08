@@ -2,12 +2,13 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { API_BASE } from '../config/env';
 
+const toUser = (d) => ({ id: d.id, name: d.displayName || 'Jugador', displayName: d.displayName, spotifyId: d.spotifyId });
+
 export default function useHomeData() {
   const [user, setUser] = useState(null);
-  const [daily, setDaily] = useState(null);
-  const [dailyError, setDailyError] = useState(null);
-  const [dailyLoading, setDailyLoading] = useState(false);
-  const [packs, setPacks] = useState([]);
+  const [playlists, setPlaylists] = useState([]);
+  const [playlistsLoading, setPlaylistsLoading] = useState(false);
+  const [playlistsError, setPlaylistsError] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authChecking, setAuthChecking] = useState(true);
 
@@ -15,28 +16,22 @@ export default function useHomeData() {
     const check = async () => {
       try {
         const meResp = await axios.get(`${API_BASE}/api/me`);
-        setUser({ name: meResp.data.displayName || meResp.data.email, id: meResp.data.id, email: meResp.data.email, displayName: meResp.data.displayName });
+        setUser(toUser(meResp.data));
         setIsAuthenticated(true);
 
-        setDailyLoading(true);
-        axios.get(`${API_BASE}/api/daily`)
-          .then((r) => { setDaily(r.data); setDailyError(null); })
+        // Usuarios antiguos (email/contraseña) no tienen Spotify conectado
+        if (!meResp.data.spotifyId) return;
+
+        setPlaylistsLoading(true);
+        axios.get(`${API_BASE}/api/me/playlists`)
+          .then((r) => { setPlaylists(r.data.playlists || []); setPlaylistsError(null); })
           .catch((e) => {
             if (e.response?.status !== 401) {
-              setDailyError('No se pudo cargar el reto del día');
-              console.error('[useHomeData] Failed to fetch daily:', e.response?.data || e.message);
+              setPlaylistsError('No se pudieron cargar tus playlists');
+              console.error('[useHomeData] Failed to fetch playlists:', e.response?.data || e.message);
             }
           })
-          .finally(() => setDailyLoading(false));
-
-        axios.get(`${API_BASE}/api/packs`)
-          .then((r) => setPacks(r.data))
-          .catch((e) => {
-            if (e.response?.status !== 401) {
-              console.error('[useHomeData] Failed to fetch packs:', e.response?.data || e.message);
-            }
-          });
-
+          .finally(() => setPlaylistsLoading(false));
       } catch (e) {
         if (e.response?.status !== 401) {
           console.error('[useHomeData] Auth check failed:', e.response?.data || e.message);
@@ -52,7 +47,7 @@ export default function useHomeData() {
   const updateUser = async (displayName) => {
     try {
       const resp = await axios.patch(`${API_BASE}/api/me`, { displayName });
-      setUser({ name: resp.data.displayName || resp.data.email, id: resp.data.id, email: resp.data.email, displayName: resp.data.displayName });
+      setUser(toUser(resp.data));
     } catch (e) {
       console.error('[useHomeData] Failed to update user:', e.response?.data || e.message);
       throw e;
@@ -67,9 +62,8 @@ export default function useHomeData() {
     }
     setIsAuthenticated(false);
     setUser(null);
-    setDaily(null);
-    setPacks([]);
+    setPlaylists([]);
   };
 
-  return { user, daily, dailyError, dailyLoading, packs, isAuthenticated, authChecking, logout, updateUser };
+  return { user, playlists, playlistsLoading, playlistsError, isAuthenticated, authChecking, logout, updateUser };
 }
