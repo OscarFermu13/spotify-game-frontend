@@ -17,6 +17,12 @@ export default function Login() {
 
   const handleSubmit = async () => {
     setError(null);
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setError('Email inválido');
+      return;
+    }
+
     setSubmitting(true);
 
     try {
