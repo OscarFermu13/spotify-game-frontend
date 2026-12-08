@@ -63,7 +63,7 @@ export default function Game({ tracks, penalty, apiBase, onFinish, postGameSlot 
 
   const handlePlay = () => {
     timer.start();
-    playback.play(current);
+    playback.play(current).then((ok) => { if (!ok) timer.pause(); });
   };
 
   const handlePause = () => {
@@ -134,7 +134,7 @@ export default function Game({ tracks, penalty, apiBase, onFinish, postGameSlot 
 
   const playCorrectAnswer = () => {
     const positionMs = Math.floor((current.duration_ms || 0) * 0.45);
-    playback.playFromPosition(current.previewUrl, positionMs);
+    playback.playFromPosition(current, positionMs);
   };
 
   // ── onFinish ───────────────────────────────────────────────────────────────
@@ -225,6 +225,17 @@ export default function Game({ tracks, penalty, apiBase, onFinish, postGameSlot 
     <div>
       <TrackCounter index={index} total={tracks.length} />
 
+      {playback.mode === 'loading' && !playback.playError && (
+        <div className="mb-5 px-4 py-3 bg-slate-800/60 border border-slate-700 text-slate-400 rounded-xl text-sm text-center">
+          Conectando con Spotify…
+        </div>
+      )}
+      {playback.mode === 'connect' && !playback.playError && index === 0 && !result && (
+        <div className="mb-5 px-4 py-3 bg-slate-800/60 border border-slate-700 text-slate-400 rounded-xl text-sm text-center">
+          La música sonará en tu app de Spotify: ábrela antes de empezar.
+        </div>
+      )}
+
       {playback.playError && (
         <div className="mb-5 px-4 py-3 bg-red-500/10 border border-red-500/30 text-red-400 rounded-xl text-sm text-center">
           {playback.playError}
@@ -249,7 +260,7 @@ export default function Game({ tracks, penalty, apiBase, onFinish, postGameSlot 
 
       <PlayControls
         playing={playback.playing}
-        loading={playback.loading}
+        loading={playback.loading || playback.mode === 'loading'}
         result={result}
         confirmingPass={confirmingPass}
         onPlay={handlePlay}

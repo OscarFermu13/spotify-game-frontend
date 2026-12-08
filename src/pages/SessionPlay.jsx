@@ -60,7 +60,7 @@ export default function SessionPlay() {
     id: t.trackId,
     name: t.name,
     artists: t.artists,
-    previewUrl: t.previewUrl,
+    uri: `spotify:track:${t.trackId}`,
     album: t.albumJson,
     duration_ms: t.durationMs,
   }));

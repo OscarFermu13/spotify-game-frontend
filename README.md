@@ -1,6 +1,6 @@
 # MelodIQ - Frontend 🎵
 
-> This repository contains the **React frontend** for MelodIQ, a daily music guessing game. It uses the [Deezer API](https://developers.deezer.com/api) for audio previews and communicates with a Node.js backend. The backend lives in a separate repository.
+> This repository contains the **React frontend** for MelodIQ, a daily music guessing game. Players log in with Spotify and play with their own playlists; music plays through the Spotify Web Playback SDK (Premium required). It communicates with a Node.js backend. The backend lives in a separate repository.
 
 ## 🎮 Project Overview
 
@@ -9,13 +9,13 @@ Players hear clips of songs and race to identify them as fast as possible. The f
 Three play modes are supported:
 - **Daily challenge** — the same songs for every player worldwide, reshuffled each midnight UTC using a seeded PRNG. Results are shareable (Wordle-style emoji grid).
 - **Packs** — curated thematic collections (90s Rock, Reggaeton, etc.) with a fresh random shuffle on each play.
-- **Sessions** — any Deezer playlist, with a shareable session link for multiplayer.
+- **Sessions** — any of your own Spotify playlists, with a shareable session link.
 
 ## ⚡ Key Engineering Features
 
-### 1. Audio Playback via `useAudioPlayer`
+### 1. Playback via Spotify
 
-A lightweight `Audio` API wrapper replaces the deprecated Spotify Web Playback SDK. It exposes `{ playing, playError, ready, play, pause, stop, playFromPosition }` and works with Deezer's 30-second MP3 preview URLs.
+`useSpotifyPlayer` loads the Web Playback SDK once per tab and turns the browser into a Spotify device. `useGamePlayback` asks the backend to play a track on that device (`PUT /api/spotify/play`). On mobile browsers, where the SDK is not supported, it falls back to Spotify Connect: music plays on the user's active Spotify app.
 
 ### 2. Precise Game Timer
 
@@ -24,9 +24,9 @@ The timer uses `requestAnimationFrame` instead of `setInterval` for sub-millisec
 - **Max-elapsed tracking:** Pausing and replaying a song does not reset the clock. `maxElapsedRef` tracks the furthest point reached — only time spent listening beyond the previous maximum counts.
 - **Freeze on result:** When the player guesses or skips, the timer freezes at the current value. It is reset only when `next()` advances to the following track.
 
-### 3. Email/Password Authentication
+### 3. Spotify Authentication
 
-Users register or log in via `src/pages/Login.jsx` (email + password). The server responds with a JWT stored in an HttpOnly cookie — the frontend never reads or stores the token. On success, the user is redirected to the home page. A global Axios interceptor catches any 401 response and redirects to `/login`, covering token expiry without per-component error handling.
+"Conectar con Spotify" sends the browser to `/auth/login` (proxied to the backend), which runs the OAuth flow and sets a JWT in an HttpOnly cookie — the frontend never reads or stores the token. A global Axios interceptor catches any 401 response and redirects to `/login`, covering token expiry without per-component error handling.
 
 ### 4. Leaderboards with Game Detail Drawer
 
@@ -43,7 +43,7 @@ Users register or log in via `src/pages/Login.jsx` (email + password). The serve
 | Routing | React Router 7 |
 | Styling | Tailwind CSS 3 |
 | HTTP | Axios (global 401 interceptor) |
-| Audio | HTML5 Audio API (Deezer previews) |
+| Audio | Spotify Web Playback SDK / Spotify Connect |
 
 ## 🗄️ Session Types
 
@@ -85,4 +85,6 @@ npm run dev
 npm run build
 ```
 
-The app will be available at `http://localhost:5173`.
+Open the app at `http://127.0.0.1:5173` (not `localhost`): Spotify only accepts loopback IP redirect URIs, and the login cookie must be set on the same host.
+
+> The daily challenge and packs are hidden for now (they still use Deezer on the backend).
