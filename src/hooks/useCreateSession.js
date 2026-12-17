@@ -5,7 +5,7 @@ import { API_BASE } from '../config/env';
 export default function useCreateSession() {
   const [creating, setCreating] = useState(false);
 
-  const createSession = async ({ playlistUrl, count, penalty, onSuccess, onError }) => {
+  const createSession = async ({ playlistUrl, count, penalty, mode = 'classic', onSuccess, onError }) => {
     if (!playlistUrl) { onError?.('Elige o pega una playlist.'); return; }
     setCreating(true);
     try {
@@ -14,6 +14,7 @@ export default function useCreateSession() {
         isPublic: true,
         count,
         penalty,
+        mode,
       });
       onSuccess?.(resp.data.sessionId);
     } catch (e) {

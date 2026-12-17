@@ -2,6 +2,7 @@ import { useEffect, useState, useMemo, useRef } from 'react';
 import useGamePlayback from '../hooks/useGamePlayback';
 import useGameTimer from '../hooks/useGameTimer';
 import useGuess from '../hooks/useGuess';
+import { isSameTitle } from '../utils/titles';
 
 import TrackCounter from './game/TrackCounter';
 import Timer from './game/Timer';
@@ -110,7 +111,7 @@ export default function Game({ tracks, penalty, apiBase, onFinish, postGameSlot 
   };
 
   const handleSelectGuess = (selected) => {
-    const guessedCorrect = selected.title === current.name;
+    const guessedCorrect = isSameTitle(selected.title, current.name);
     stopTimerAndRecord(guessedCorrect, false, guessedCorrect ? null : selected);
     setResult({ correct: guessedCorrect, skipped: false, correctTrack: current });
     guess.closeGuess();
