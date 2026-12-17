@@ -24,6 +24,7 @@ export default function App() {
   const [playlistUrl, setPlaylistUrl] = useState('');
   const [count, setCount] = useState(10);
   const [penalty, setPenalty] = useState(5);
+  const [mode, setMode] = useState('classic');
   const [createError, setCreateError] = useState(null);
   const loginErrorCode = new URLSearchParams(window.location.search).get('login_error');
   const loginError = loginErrorCode ? (LOGIN_ERRORS[loginErrorCode] || LOGIN_ERRORS.auth_failed) : null;
@@ -38,6 +39,7 @@ export default function App() {
       playlistUrl: selectedPlaylist?.url || playlistUrl.trim(),
       count,
       penalty,
+      mode,
       onSuccess: (sessionId) => navigate(`/session/${sessionId}`),
       onError: setCreateError,
     });
@@ -142,13 +144,26 @@ export default function App() {
                 onChange={(e) => { setPlaylistUrl(e.target.value); setSelectedPlaylist(null); setCreateError(null); }}
                 disabled={creating} className={inputCls}
                 placeholder="O pega la URL de una playlist tuya de Spotify…" />
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { value: 'classic', title: '⏱️ Clásico', desc: 'Contra el reloj, con penalizaciones' },
+                  { value: 'clues', title: '🧩 Pistas', desc: '2 s → letra → 5 s → título con otras palabras' },
+                ].map((m) => (
+                  <button key={m.value} type="button" onClick={() => setMode(m.value)} disabled={creating}
+                    className={`text-left p-3 rounded-xl border transition ${mode === m.value ? 'border-green-500/50 bg-green-500/10' : 'border-slate-800 bg-slate-900/50 hover:border-slate-700'}`}>
+                    <p className={`text-sm font-semibold ${mode === m.value ? 'text-green-300' : 'text-slate-200'}`}>{m.title}</p>
+                    <p className="text-xs text-slate-500 mt-0.5">{m.desc}</p>
+                  </button>
+                ))}
+              </div>
+              <div className={`grid gap-3 ${mode === 'classic' ? 'grid-cols-2' : 'grid-cols-1'}`}>
                 <div>
                   <label className="block text-xs text-slate-500 mb-1.5 ml-1">Canciones</label>
                   <select value={count} onChange={(e) => setCount(Number(e.target.value))} disabled={creating} className={selectCls}>
                     {[3, 5, 10, 15, 20].map((n) => <option key={n} value={n}>{n} canciones</option>)}
                   </select>
                 </div>
+                {mode === 'classic' && (
                 <div>
                   <label className="block text-xs text-slate-500 mb-1.5 ml-1">Penalización</label>
                   <div className="relative">
@@ -158,12 +173,13 @@ export default function App() {
                     <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-600 pointer-events-none">seg</span>
                   </div>
                 </div>
+                )}
               </div>
               {createError && <p className="text-sm text-red-400">{createError}</p>}
               <button onClick={handleCreateSession}
                 disabled={creating || (!selectedPlaylist && !playlistUrl.trim())}
                 className="w-full py-3 bg-green-500 hover:bg-green-400 disabled:bg-slate-800 disabled:text-slate-600 text-black font-bold rounded-xl transition disabled:cursor-not-allowed text-sm">
-                {creating ? 'Creando partida…' : 'Jugar →'}
+                {creating ? (mode === 'clues' ? 'Preparando pistas…' : 'Creando partida…') : 'Jugar →'}
               </button>
             </div>
           </section>

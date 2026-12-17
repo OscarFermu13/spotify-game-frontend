@@ -7,6 +7,7 @@ import Layout from '../components/Layout';
 import Spinner from '../components/Spinner';
 import PostGameActions from '../components/sessionPlay/PostGameActions';
 import Game from '../components/Game';
+import ClueGame from '../components/ClueGame';
 import useSessionLoad from '../hooks/useSessionLoad';
 
 export default function SessionPlay() {
@@ -63,7 +64,11 @@ export default function SessionPlay() {
     uri: `spotify:track:${t.trackId}`,
     album: t.albumJson,
     duration_ms: t.durationMs,
+    lyricLine: t.lyricLine,
+    clipStartMs: t.clipStartMs,
+    titleHint: t.titleHint,
   }));
+  const isClues = session.mode === 'clues';
 
   // ── Ya completado (solo daily) ─────────────────────────────────────────────
 
@@ -115,11 +120,25 @@ export default function SessionPlay() {
         <p className="text-slate-400 text-sm mt-1">
           {tracks.length} {tracks.length === 1 ? 'canción' : 'canciones'}
           {!isDaily && ` · Creada por ${ownerName}`}
+          {isClues && ' · Modo pistas'}
         </p>
       </div>
 
       <div className="h-px bg-slate-800 mb-8" />
 
+      {isClues ? (
+        <ClueGame
+          tracks={tracks}
+          postGameSlot={
+            <div className="flex justify-center">
+              <button onClick={() => navigate('/')}
+                className="px-6 py-3 bg-green-500 hover:bg-green-400 text-black font-bold rounded-xl transition">
+                Nueva partida
+              </button>
+            </div>
+          }
+        />
+      ) : (
       <Game
         tracks={tracks}
         penalty={penalty}
@@ -143,6 +162,7 @@ export default function SessionPlay() {
           />
         ) : null}
       />
+      )}
     </Layout>
   );
 }
