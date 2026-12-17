@@ -8,6 +8,7 @@ import Spinner from '../components/Spinner';
 import PostGameActions from '../components/sessionPlay/PostGameActions';
 import Game from '../components/Game';
 import ClueGame from '../components/ClueGame';
+import { DEFAULT_CLIPS } from '../utils/clueSteps';
 import useSessionLoad from '../hooks/useSessionLoad';
 
 export default function SessionPlay() {
@@ -129,6 +130,8 @@ export default function SessionPlay() {
       {isClues ? (
         <ClueGame
           tracks={tracks}
+          shortSec={session.clipShortSec ?? DEFAULT_CLIPS.shortSec}
+          longSec={session.clipLongSec ?? DEFAULT_CLIPS.longSec}
           postGameSlot={
             <div className="flex justify-center">
               <button onClick={() => navigate('/')}

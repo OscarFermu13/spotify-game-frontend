@@ -7,7 +7,7 @@ import SearchBox from './game/SearchBox';
 import { stepsFor, clipMsAt, clipStart, releaseYear } from '../utils/clueSteps';
 
 
-export default function ClueGame({ tracks, postGameSlot }) {
+export default function ClueGame({ tracks, shortSec, longSec, postGameSlot }) {
   const playback = useGamePlayback();
   const guess = useGuess();
 
@@ -19,7 +19,7 @@ export default function ClueGame({ tracks, postGameSlot }) {
   const [finished, setFinished] = useState(false);
 
   const current = tracks[index];
-  const steps = useMemo(() => stepsFor(current), [current]);
+  const steps = useMemo(() => stepsFor(current, { shortSec, longSec }), [current, shortSec, longSec]);
   const step = steps[stepIdx];
   // Fragmento más largo desbloqueado hasta ahora
   const clipMs = clipMsAt(steps, stepIdx);
