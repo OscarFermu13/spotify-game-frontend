@@ -4,7 +4,7 @@ import useGuess from '../hooks/useGuess';
 import { isSameTitle } from '../utils/titles';
 import TrackCounter from './game/TrackCounter';
 import SearchBox from './game/SearchBox';
-import { stepsFor, clipMsAt, clipStart } from '../utils/clueSteps';
+import { stepsFor, clipMsAt, clipStart, releaseYear } from '../utils/clueSteps';
 
 
 export default function ClueGame({ tracks, postGameSlot }) {
@@ -120,6 +120,14 @@ export default function ClueGame({ tracks, postGameSlot }) {
       {playback.playError && (
         <div className="mb-5 px-4 py-3 bg-red-500/10 border border-red-500/30 text-red-400 rounded-xl text-sm text-center">
           {playback.playError}
+        </div>
+      )}
+
+      {releaseYear(current) && (
+        <div className="flex justify-center mb-5">
+          <span className="px-4 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-200 text-sm font-semibold tabular-nums">
+            📅 {releaseYear(current)}
+          </span>
         </div>
       )}
 

@@ -147,7 +147,7 @@ export default function App() {
               <div className="grid grid-cols-2 gap-2">
                 {[
                   { value: 'classic', title: '⏱️ Clásico', desc: 'Contra el reloj, con penalizaciones' },
-                  { value: 'clues', title: '🧩 Pistas', desc: '2 s → letra → 5 s → título con otras palabras' },
+                  { value: 'clues', title: '🧩 Pistas', desc: 'Año · 5 s → letra → 10 s → título con otras palabras' },
                 ].map((m) => (
                   <button key={m.value} type="button" onClick={() => setMode(m.value)} disabled={creating}
                     className={`text-left p-3 rounded-xl border transition ${mode === m.value ? 'border-green-500/50 bg-green-500/10' : 'border-slate-800 bg-slate-900/50 hover:border-slate-700'}`}>
