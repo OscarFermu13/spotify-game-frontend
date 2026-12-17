@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { stepsFor, clipMsAt, clipStart, releaseYear } from '../../utils/clueSteps';
+import { stepsFor, clipsError, clipMsAt, clipStart, releaseYear } from '../../utils/clueSteps';
 
 describe('stepsFor', () => {
     it('incluye las cuatro pistas si hay letra y título alternativo', () => {
@@ -9,6 +9,21 @@ describe('stepsFor', () => {
 
     it('se salta la letra y el título si faltan', () => {
         expect(stepsFor({}).map((s) => s.key)).toEqual(['clipShort', 'clipLong']);
+    });
+});
+
+describe('duración de los fragmentos', () => {
+    it('usa la duración elegida para la partida', () => {
+        const steps = stepsFor({}, { shortSec: 1, longSec: 15 });
+        expect(steps.map((s) => s.clipMs)).toEqual([1000, 15000]);
+        expect(steps.map((s) => s.label)).toEqual(['Fragmento de 1 segundo', 'Fragmento de 15 segundos']);
+    });
+
+    it('clipsError acepta duraciones válidas y rechaza el resto', () => {
+        expect(clipsError({ shortSec: 2, longSec: 30 })).toBeNull();
+        for (const [shortSec, longSec] of [[0, 10], [5, 31], [10, 5], [5, 5], [2.5, 10], [NaN, 10]]) {
+            expect(clipsError({ shortSec, longSec })).toEqual(expect.any(String));
+        }
     });
 });
 

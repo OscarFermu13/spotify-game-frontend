@@ -1,14 +1,29 @@
+export const DEFAULT_CLIPS = { shortSec: 5, longSec: 10 };
+export const MAX_CLIP_SEC = 30; // mismo límite que el backend
+
+/** Mensaje de error si las duraciones no son válidas, o null. */
+export function clipsError({ shortSec, longSec }) {
+  const ok = (n) => Number.isInteger(n) && n >= 1 && n <= MAX_CLIP_SEC;
+  if (!ok(shortSec) || !ok(longSec)) return `Los fragmentos deben durar entre 1 y ${MAX_CLIP_SEC} segundos, sin decimales.`;
+  if (shortSec >= longSec) return 'El segundo fragmento debe ser más largo que el primero.';
+  return null;
+}
+
+const clipStep = (key, sec) => ({
+  key, icon: '🎧', label: `Fragmento de ${sec} ${sec === 1 ? 'segundo' : 'segundos'}`, clipMs: sec * 1000,
+});
+
 // Orden de las pistas del modo "pistas". Las que no existen para una canción
 // (sin letra, sin título alternativo) se saltan.
-export const STEPS = [
-  { key: 'clipShort', icon: '🎧', label: 'Fragmento de 5 segundos', clipMs: 5000 },
+const buildSteps = ({ shortSec, longSec }) => [
+  clipStep('clipShort', shortSec),
   { key: 'lyric', icon: '📝', label: 'Una frase de la letra', available: (t) => !!t.lyricLine },
-  { key: 'clipLong', icon: '🎧', label: 'Fragmento de 10 segundos', clipMs: 10000 },
+  clipStep('clipLong', longSec),
   { key: 'hint', icon: '🔀', label: 'El título, con otras palabras', available: (t) => !!t.titleHint },
 ];
 
-export function stepsFor(track) {
-  return STEPS.filter((s) => !s.available || s.available(track));
+export function stepsFor(track, clips = DEFAULT_CLIPS) {
+  return buildSteps(clips).filter((s) => !s.available || s.available(track));
 }
 
 /** Duración del fragmento más largo desbloqueado hasta la pista stepIdx. */

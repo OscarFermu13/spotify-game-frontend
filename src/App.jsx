@@ -5,6 +5,7 @@ import SectionLabel from './components/app/SectionLabel';
 import PlaylistCard from './components/app/PlaylistCard';
 import SpotifyLoginButton from './components/SpotifyLoginButton';
 import { spotifyLoginUrl } from './utils/spotifyLogin';
+import { DEFAULT_CLIPS, MAX_CLIP_SEC, clipsError } from './utils/clueSteps';
 import useHomeData from './hooks/useHomeData';
 import useCreateSession from './hooks/useCreateSession';
 
@@ -25,6 +26,9 @@ export default function App() {
   const [count, setCount] = useState(10);
   const [penalty, setPenalty] = useState(5);
   const [mode, setMode] = useState('classic');
+  // Texto de los inputs, para poder borrarlos mientras se escribe
+  const [shortSec, setShortSec] = useState(String(DEFAULT_CLIPS.shortSec));
+  const [longSec, setLongSec] = useState(String(DEFAULT_CLIPS.longSec));
   const [createError, setCreateError] = useState(null);
   const loginErrorCode = new URLSearchParams(window.location.search).get('login_error');
   const loginError = loginErrorCode ? (LOGIN_ERRORS[loginErrorCode] || LOGIN_ERRORS.auth_failed) : null;
@@ -34,12 +38,16 @@ export default function App() {
   const [joinInput, setJoinInput] = useState('');
 
   const handleCreateSession = () => {
-    setCreateError(null);
+    const clips = { shortSec: Number(shortSec), longSec: Number(longSec) };
+    const invalidClips = mode === 'clues' ? clipsError(clips) : null;
+    setCreateError(invalidClips);
+    if (invalidClips) return;
     createSession({
       playlistUrl: selectedPlaylist?.url || playlistUrl.trim(),
       count,
       penalty,
       mode,
+      clips,
       onSuccess: (sessionId) => navigate(`/session/${sessionId}`),
       onError: setCreateError,
     });
@@ -147,7 +155,7 @@ export default function App() {
               <div className="grid grid-cols-2 gap-2">
                 {[
                   { value: 'classic', title: '⏱️ Clásico', desc: 'Contra el reloj, con penalizaciones' },
-                  { value: 'clues', title: '🧩 Pistas', desc: 'Año · 5 s → letra → 10 s → título con otras palabras' },
+                  { value: 'clues', title: '🧩 Pistas', desc: 'Año · fragmento → letra → fragmento más largo → título con otras palabras' },
                 ].map((m) => (
                   <button key={m.value} type="button" onClick={() => setMode(m.value)} disabled={creating}
                     className={`text-left p-3 rounded-xl border transition ${mode === m.value ? 'border-green-500/50 bg-green-500/10' : 'border-slate-800 bg-slate-900/50 hover:border-slate-700'}`}>
@@ -156,7 +164,7 @@ export default function App() {
                   </button>
                 ))}
               </div>
-              <div className={`grid gap-3 ${mode === 'classic' ? 'grid-cols-2' : 'grid-cols-1'}`}>
+              <div className={`grid gap-3 ${mode === 'classic' ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-3'}`}>
                 <div>
                   <label className="block text-xs text-slate-500 mb-1.5 ml-1">Canciones</label>
                   <select value={count} onChange={(e) => setCount(Number(e.target.value))} disabled={creating} className={selectCls}>
@@ -174,6 +182,20 @@ export default function App() {
                   </div>
                 </div>
                 )}
+                {mode === 'clues' && [
+                  { id: 'clip-short', label: 'Primer fragmento', value: shortSec, set: setShortSec },
+                  { id: 'clip-long', label: 'Segundo fragmento', value: longSec, set: setLongSec },
+                ].map((f) => (
+                  <div key={f.id}>
+                    <label htmlFor={f.id} className="block text-xs text-slate-500 mb-1.5 ml-1">{f.label}</label>
+                    <div className="relative">
+                      <input id={f.id} type="number" min="1" max={MAX_CLIP_SEC} step="1" value={f.value}
+                        onChange={(e) => { f.set(e.target.value); setCreateError(null); }}
+                        disabled={creating} className={inputCls} />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-600 pointer-events-none">seg</span>
+                    </div>
+                  </div>
+                ))}
               </div>
               {createError && <p className="text-sm text-red-400">{createError}</p>}
               <button onClick={handleCreateSession}

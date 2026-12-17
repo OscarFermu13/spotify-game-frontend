@@ -5,7 +5,7 @@ import { API_BASE } from '../config/env';
 export default function useCreateSession() {
   const [creating, setCreating] = useState(false);
 
-  const createSession = async ({ playlistUrl, count, penalty, mode = 'classic', onSuccess, onError }) => {
+  const createSession = async ({ playlistUrl, count, penalty, mode = 'classic', clips, onSuccess, onError }) => {
     if (!playlistUrl) { onError?.('Elige o pega una playlist.'); return; }
     setCreating(true);
     try {
@@ -15,6 +15,7 @@ export default function useCreateSession() {
         count,
         penalty,
         mode,
+        ...(mode === 'clues' && clips ? { clipShortSec: clips.shortSec, clipLongSec: clips.longSec } : {}),
       });
       onSuccess?.(resp.data.sessionId);
     } catch (e) {
