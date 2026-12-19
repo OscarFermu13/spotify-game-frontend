@@ -168,7 +168,7 @@ export default function App() {
                 <div>
                   <label className="block text-xs text-slate-500 mb-1.5 ml-1">Canciones</label>
                   <select value={count} onChange={(e) => setCount(Number(e.target.value))} disabled={creating} className={selectCls}>
-                    {[3, 5, 10, 15, 20].map((n) => <option key={n} value={n}>{n} canciones</option>)}
+                    {[3, 5, 10, 15, 20, 30, 40, 50].map((n) => <option key={n} value={n}>{n} canciones</option>)}
                   </select>
                 </div>
                 {mode === 'classic' && (
